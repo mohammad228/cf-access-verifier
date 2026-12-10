@@ -1,0 +1,18 @@
+{{- $fullname := include "cf-access-verifier.fullname" . -}}
+{{- $namespace := .Release.Namespace -}}
+{{- $port := .Values.service.port -}}
+{{- range .Values.middlewares }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: cf-access-verify-{{ .name }}
+  namespace: {{ $namespace }}
+  labels:
+    {{- include "cf-access-verifier.labels" $ | nindent 4 }}
+spec:
+  forwardAuth:
+    address: "http://{{ $fullname }}.{{ $namespace }}.svc.cluster.local:{{ $port }}/verify?aud={{ .aud }}"
+    authResponseHeaders:
+      - X-Forwarded-User
+{{- end }}

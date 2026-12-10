@@ -1,0 +1,10 @@
+apiVersion: v2
+name: cf-access-verifier
+description: Traefik forwardAuth service that validates Cloudflare Access JWTs at the origin, independent of cloudflared/the edge
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - satsio
+  - cloudflare-access
+  - security

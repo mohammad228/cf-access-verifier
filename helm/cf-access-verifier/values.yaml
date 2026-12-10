@@ -1,0 +1,51 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/satsio-org/cf-access-verifier
+  pullPolicy: IfNotPresent
+  tag: "pilot"
+
+imagePullSecrets:
+  - name: ghcr-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+podSecurityContext:
+  runAsNonRoot: true
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Cloudflare Zero Trust team domain -- shared across every Access
+# application in the account, independent of which hostname/app a given
+# request is for.
+teamDomain: "https://satsio-org.cloudflareaccess.com"
+
+resources: {}
+  # requests:
+  #   cpu: 10m
+  #   memory: 32Mi
+  # limits:
+  #   cpu: 100m
+  #   memory: 64Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# One Traefik Middleware CR is rendered per entry. Each Ingress that wants
+# the JWT check adds the matching middleware to its
+# traefik.ingress.kubernetes.io/router.middlewares annotation, e.g.
+# "traefik-cf-access-verify-admin-satsio-admin@kubernetescrd" for the
+# "admin-satsio-admin" entry below (namespace "traefik" in this example).
+middlewares: []
+# - name: admin-satsio-admin
+#   aud: "fa21fbbf253d1a75dda970f023556497a68ccefc7112f8ec3f31b31523dca61c"
