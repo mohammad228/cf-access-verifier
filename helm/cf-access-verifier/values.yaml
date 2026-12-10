@@ -13,6 +13,9 @@ fullnameOverride: ""
 
 podSecurityContext:
   runAsNonRoot: true
+  # distroless's "nonroot" user is a symbolic name (uid 65532); kubelet
+  # can't verify runAsNonRoot from that alone, so pin it numerically.
+  runAsUser: 65532
 
 securityContext:
   allowPrivilegeEscalation: false
