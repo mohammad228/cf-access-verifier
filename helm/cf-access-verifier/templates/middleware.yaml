@@ -1,18 +1,27 @@
 {{- $fullname := include "cf-access-verifier.fullname" . -}}
-{{- $namespace := .Release.Namespace -}}
+{{- $serviceNamespace := .Release.Namespace -}}
 {{- $port := .Values.service.port -}}
 {{- range .Values.middlewares }}
+{{- /*
+Defaults to the release namespace (works when allowCrossNamespace is on,
+as in production). Set an explicit `namespace:` per entry on clusters
+without that flag (e.g. staging) so the Middleware lives alongside the
+Ingress that references it -- the forwardAuth address below still points
+at the one shared verifier Service regardless, via its full cluster DNS
+name, which works across namespaces with no special flag needed.
+*/ -}}
+{{- $middlewareNamespace := .namespace | default $serviceNamespace }}
 ---
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
   name: cf-access-verify-{{ .name }}
-  namespace: {{ $namespace }}
+  namespace: {{ $middlewareNamespace }}
   labels:
     {{- include "cf-access-verifier.labels" $ | nindent 4 }}
 spec:
   forwardAuth:
-    address: "http://{{ $fullname }}.{{ $namespace }}.svc.cluster.local:{{ $port }}/verify?aud={{ .aud }}"
+    address: "http://{{ $fullname }}.{{ $serviceNamespace }}.svc.cluster.local:{{ $port }}/verify?aud={{ .aud }}"
     authResponseHeaders:
       - X-Forwarded-User
 {{- end }}

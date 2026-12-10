@@ -49,6 +49,14 @@ affinity: {}
 # traefik.ingress.kubernetes.io/router.middlewares annotation, e.g.
 # "traefik-cf-access-verify-admin-satsio-admin@kubernetescrd" for the
 # "admin-satsio-admin" entry below (namespace "traefik" in this example).
+#
+# Optional per-entry `namespace:` puts that Middleware CR in a different
+# namespace than this release (needed on clusters without
+# providers.kubernetescrd.allowCrossNamespace enabled, since a Middleware
+# can then only be referenced from an Ingress in its own namespace). The
+# forwardAuth address always points at this chart's one Service regardless,
+# so only the Middleware object itself needs to move, not the verifier.
 middlewares: []
 # - name: admin-satsio-admin
+#   namespace: admin-backend
 #   aud: "fa21fbbf253d1a75dda970f023556497a68ccefc7112f8ec3f31b31523dca61c"
