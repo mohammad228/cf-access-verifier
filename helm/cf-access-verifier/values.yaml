@@ -5,8 +5,8 @@ image:
   pullPolicy: IfNotPresent
   tag: "pilot"
 
-imagePullSecrets:
-  - name: ghcr-secret
+# The image is pushed as a public GHCR package, so no pull secret is needed.
+imagePullSecrets: []
 
 nameOverride: ""
 fullnameOverride: ""
